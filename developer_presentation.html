@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Internship Assistant & LaTeX Resynthesizer - Spec</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Mermaid.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: true, htmlLabels: true }
+    });
+  </script>
+  <style>
+    :root {
+      --bg-main: #0b0f19;
+      --card-bg: #ffffff;
+      --card-border: transparent;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --accent-indigo: #4f46e5;
+      --accent-purple: #7c3aed;
+      --success: #059669;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    header {
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 24px;
+      margin-bottom: 30px;
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #0f172a, #4f46e5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-size: 22px;
+      font-weight: 600;
+      margin-top: 40px;
+      margin-bottom: 16px;
+      color: var(--accent-indigo);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+
+    h3 {
+      font-size: 16px;
+      font-weight: 500;
+      margin-top: 24px;
+      margin-bottom: 12px;
+      color: #1e293b;
+    }
+
+    p {
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+      font-size: 15px;
+    }
+
+    ul, ol {
+      margin-bottom: 16px;
+      padding-left: 24px;
+      color: var(--text-secondary);
+      font-size: 15px;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    code {
+      font-family: 'Fira Code', monospace;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #e11d48;
+    }
+
+    pre {
+      background: #f8fafc;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 16px;
+      overflow-x: auto;
+      margin-bottom: 20px;
+    }
+
+    pre code {
+      background: transparent;
+      padding: 0;
+      color: #334155;
+      font-size: 13px;
+    }
+
+    .mermaid {
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .mockup-img {
+      max-width: 100%;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+      margin: 15px 0 30px 0;
+      display: block;
+    }
+
+    /* Info Banner */
+    .banner {
+      background: rgba(79, 70, 229, 0.05);
+      border-left: 4px solid var(--accent-indigo);
+      padding: 16px;
+      border-radius: 4px;
+      margin: 20px 0;
+    }
+
+    .banner p {
+      margin: 0;
+      color: #4338ca;
+    }
+
+    /* Print styling rules */
+    @media print {
+      body {
+        background: white !important;
+        color: #111 !important;
+        padding: 0;
+      }
+      .container {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        background: transparent !important;
+      }
+      h1 {
+        background: none !important;
+        -webkit-text-fill-color: initial !important;
+        color: #111 !important;
+        page-break-after: avoid;
+      }
+      h2 {
+        color: #333 !important;
+        border-bottom: 2px solid #333 !important;
+        page-break-after: avoid;
+      }
+      h3 {
+        color: #444 !important;
+        page-break-after: avoid;
+      }
+      p, li, code {
+        color: #222 !important;
+      }
+      code {
+        background: #f3f4f6 !important;
+        border: 1px solid #ddd !important;
+      }
+      pre {
+        background: #f9fafb !important;
+        border: 1px solid #ccc !important;
+      }
+      pre code {
+        color: #111 !important;
+      }
+      .mermaid {
+        background: white !important;
+        border: 1px solid #ddd !important;
+      }
+      .mockup-img {
+        border: 1px solid #ccc !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>AI-Powered Internship Assistant</h1>
+      <p style="color: var(--accent-indigo); font-weight: 500; font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em;">
+        Technical System Design & Architecture Specification
+      </p>
+    </header>
+
+    <h2>1. System Overview & Problem Statement</h2>
+    <p>Applying for internships at volume is time-consuming and mentally exhausting. The key pain points are:</p>
+    <ul>
+      <li><strong>The "Black Box" ATS:</strong> Resumes must be tailored per job description to pass automatic screenings, requiring tedious manual editing.</li>
+      <li><strong>Volume Searching Fatigue:</strong> Scrolling through portals like Internshala and manually filtering bad-fit postings is inefficient.</li>
+      <li><strong>Cluttered File Systems:</strong> Tailoring resumes creates dozens of single-use PDF files that clutter the downloads folder.</li>
+    </ul>
+
+    <p><strong>The Solution:</strong> A local-first web application that retrieves job listings, filters them using prioritized preferences, evaluates ATS alignment with configurable weights, and provides a side-by-side IDE to compile LaTeX resumes on-the-fly using a local LLM API.</p>
+
+    <div class="mermaid">
+      graph TD
+          A[Scrape/Fetch Jobs] --> B[Filter by Prioritized Preferences]
+          B --> C[Evaluate ATS Scores with Custom Weights]
+          C --> D[Render Dashboard & Internship Cards]
+          D -->|User Selects Card| E[Interactive ATS Analysis View]
+          E -->|User Requests Tailoring| F[RAG-Based Resume Tailoring Chat]
+          F -->|Local LLM or API| G[Generate LaTeX Patches]
+          G --> H[Compile PDF & Auto-Download to Managed Folder]
+          H --> I[Add Application to SQLite Tracker]
+    </div>
+
+    <h2>2. Core Feature Specifications</h2>
+
+    <h3>2.1 Priority-Ordered Preference Filtering (The Likability Slider)</h3>
+    <p>Traditional portals use simple binary filters. This system uses natural language preferences structured into a prioritized list:</p>
+    
+    <div class="banner">
+      <p><strong>Example Preference Hierarchy:</strong><br/>
+      1. Role: Python Developer (High)<br/>
+      2. Location: Remote (High)<br/>
+      3. Stipend: >= 15,000 INR (Medium)<br/>
+      4. Location: Noida (if not remote) (Medium)<br/>
+      5. Bonus: Free Lunch (Low)</p>
+    </div>
+
+    <p><strong>The Prioritized Slider Mechanism:</strong></p>
+    <ul>
+      <li>The slider range corresponds directly to the number of preferences <code>N</code>.</li>
+      <li>When the slider is at max <code>N</code>, all items must match to get a 100% score.</li>
+      <li>As the user drags the slider down, preferences are excluded <strong>from the bottom up</strong> (lowest priority first). This guarantees that critical requirements (like Role or Remote) are never dropped in favor of minor preferences (like free lunch).</li>
+      <li><strong>Auto-Apply Debounce:</strong> Filters automatically apply 2 seconds after the slider stops moving to prevent browser lag.</li>
+    </ul>
+
+    <h3>2.2 Customizable ATS Scoring Engine</h3>
+    <p>ATS scores are calculated using a configurable weighted average of five primary criteria:</p>
+    <pre><code>ATS Score = (w1 * Keywords) + (w2 * Skills) + (w3 * Experience) + (w4 * Education) + (w5 * Formatting)</code></pre>
+    
+    <p><strong>Visual Breakdown:</strong></p>
+    <ul>
+      <li><strong>Gauge:</strong> A multi-colored circular progress ring representing overall match probability.</li>
+      <li><strong>Keyword Match:</strong> Expandable dropdowns showing matched vs. missing keywords.</li>
+      <li><strong>Skills Accordion:</strong> Green grid tags for skills matches; grey tags for missing items.</li>
+      <li><strong>Score Deficit Bar Chart:</strong> Displays the proportion of percentage points lost in each category.</li>
+    </ul>
+
+    <h3>2.3 Local LaTeX Resynthesizer (Split Workspace)</h3>
+    <p>Maintains resume source code in LaTeX for clean, professional rendering.</p>
+
+    <div class="mermaid">
+      sequenceDiagram
+          participant User
+          participant Frontend
+          participant AppServer
+          participant LLM
+          participant Compiler as Local pdflatex
+
+          User->>Frontend: Request AI Tailoring
+          Frontend->>AppServer: Send original resume.tex & Job Description
+          AppServer->>LLM: Send tailored prompt (RAG Context)
+          LLM-->>AppServer: Return Tailored LaTeX sections
+          AppServer->>Compiler: Merge and compile PDF
+          Compiler-->>AppServer: PDF generated
+          AppServer-->>Frontend: Stream PDF preview to viewer
+          
+          User->>Frontend: Chat: "Only include my B.Tech degree"
+          Frontend->>LLM: Instruction + current Education section LaTeX
+          LLM-->>AppServer: Returns edited LaTeX segment only
+          AppServer->>AppServer: Patch segment into source file
+          AppServer->>Compiler: Re-compile
+          Compiler-->>Frontend: Update PDF view
+    </div>
+
+    <p><strong>Technical Optimizations:</strong></p>
+    <ul>
+      <li><strong>Incremental Diff Patching:</strong> The LLM is prompted to return only the modified section of LaTeX (e.g., <code>Summary</code>). The server replaces these lines in the main file, saving time and tokens.</li>
+      <li><strong>FIFO Folder Queue:</strong> Automatically maintains the 10 most recent generated files, cleaning out older PDFs to save storage.</li>
+    </ul>
+
+    <h3>2.4 Application Tracker & Duplicate Guard</h3>
+    <ul>
+      <li><strong>Unique Job Hashing:</strong> Hashes the portal listing metadata to form a unique database key: <code>MD5(URL + Company + Role)</code>.</li>
+      <li><strong>Exclusion List:</strong> Cross-references database entries to omit or flag jobs that the user has already applied to.</li>
+    </ul>
+
+    <h2>3. UI Concept & Mockups</h2>
+
+    <h3>3.1 Dashboard UI Mockup</h3>
+    <p>The dashboard grid displays active connection badges, dynamic sliders, and card indicators.</p>
+    <img src="./assets/dashboard_ui_concept.png" alt="Dashboard UI Concept" class="mockup-img">
+
+    <h3>3.2 Resume Tailoring IDE Mockup</h3>
+    <p>Split view featuring the RAG chat prompt editor on the left and the live compiled LaTeX previewer on the right.</p>
+    <img src="./assets/resume_editor_concept.png" alt="Resume Editor Concept" class="mockup-img">
+  </div>
+
+</body>
+</html>

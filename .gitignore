@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Local databases and JSON logs
+mvp-web-app/applications.json
+mvp-web-app/applications.db
+
+# LaTeX compiler temporary outputs & PDFs
+mvp-web-app/builds/*.pdf
+mvp-web-app/builds/*.tex
+mvp-web-app/builds/*.aux
+mvp-web-app/builds/*.log
+mvp-web-app/builds/*.out
+
+# OS files
+.DS_Store
+Thumbs.db

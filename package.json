@@ -1,0 +1,18 @@
+{
+  "name": "resume-2-mvp",
+  "version": "1.0.0",
+  "description": "AI-Powered Internship Assistant & LaTeX Resynthesizer",
+  "scripts": {
+    "dev": "nodemon mvp-web-app/server.js",
+    "start": "node mvp-web-app/server.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.2",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "fs-extra": "^11.2.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  }
+}

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Internship AI Assistant & LaTeX Resynthesizer</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- App Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">AI</div>
+      <h1>Internship AI Assistant</h1>
+    </div>
+    <div class="status-badges">
+      <div class="badge" title="Simulating local SQLite connection">
+        <i data-lucide="database"></i>
+        <span>SQLite DB</span>
+        <div class="badge-dot active-local"></div>
+      </div>
+      <div class="badge" title="Local Ollama instance status">
+        <i data-lucide="cpu"></i>
+        <span>Ollama: Mistral</span>
+        <div class="badge-dot active-local"></div>
+      </div>
+      <div class="badge" title="LaTeX pdflatex compiler status">
+        <i data-lucide="file-text"></i>
+        <span>pdflatex</span>
+        <div class="badge-dot active-local"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="app-container">
+    
+    <!-- Left Sidebar: Filters & Configs -->
+    <aside class="sidebar">
+      
+      <!-- Prioritized Preference Slider -->
+      <div class="glass-panel slider-container">
+        <div class="slider-header">
+          <span class="sidebar-title">Preference Slider</span>
+          <span id="slider-count" style="font-weight: 600; color: var(--accent-indigo);">5 / 5 Items</span>
+        </div>
+        <p style="font-size: 11px; color: var(--text-secondary); margin-top: -6px;">
+          Adjust slider to exclude low-priority items from the filtering logic.
+        </p>
+        <input type="range" id="pref-slider" class="range-slider" min="1" max="5" value="5" step="1">
+        
+        <div class="priority-list" id="preference-tags">
+          <!-- Dynamically populated from JS -->
+        </div>
+      </div>
+
+      <!-- Customizable ATS Weights -->
+      <div class="glass-panel weights-panel">
+        <span class="sidebar-title">ATS Metric Weights</span>
+        <p style="font-size: 11px; color: var(--text-secondary); margin-top: -6px;">
+          Adjust how much each section impacts the final ATS Match percentage.
+        </p>
+        <div class="weights-grid">
+          <div class="weight-control">
+            <span style="font-weight: 500;">Keywords (<span id="wt-kw-val">50</span>%)</span>
+            <input type="range" id="wt-keywords" min="0" max="100" value="50">
+          </div>
+          <div class="weight-control">
+            <span style="font-weight: 500;">Skills (<span id="wt-sk-val">20</span>%)</span>
+            <input type="range" id="wt-skills" min="0" max="100" value="20">
+          </div>
+          <div class="weight-control">
+            <span style="font-weight: 500;">Experience (<span id="wt-ex-val">15</span>%)</span>
+            <input type="range" id="wt-experience" min="0" max="100" value="15">
+          </div>
+          <div class="weight-control">
+            <span style="font-weight: 500;">Education (<span id="wt-ed-val">10</span>%)</span>
+            <input type="range" id="wt-education" min="0" max="100" value="10">
+          </div>
+        </div>
+        <div class="weight-control" style="grid-column: span 2;">
+          <span style="font-weight: 500;">Formatting (<span id="wt-fr-val">5</span>%)</span>
+          <input type="range" id="wt-formatting" min="0" max="100" value="5">
+        </div>
+      </div>
+
+      <!-- Database Tracker List -->
+      <div class="glass-panel" style="flex: 1; display: flex; flex-direction: column; min-height: 180px;">
+        <span class="sidebar-title">SQLite Application Tracker</span>
+        <div class="tracker-section" id="tracker-list" style="overflow-y: auto; flex: 1; max-height: 180px;">
+          <!-- Dynamically populated from local storage mock SQLite -->
+          <div style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 20px;">
+            No applications logged yet.
+          </div>
+        </div>
+      </div>
+      
+    </aside>
+
+    <!-- Main Section: Jobs Grid Dashboard -->
+    <main class="dashboard">
+      
+      <div class="dashboard-header">
+        <div class="dashboard-title">
+          <h2>Recommended Internships</h2>
+          <p id="dashboard-stats">Loading matching internships...</p>
+        </div>
+        <button class="btn btn-secondary" style="padding: 8px 16px; font-size: 12px; width: auto;" id="btn-reset-applied">
+          <i data-lucide="rotate-ccw" style="width: 14px; height: 14px;"></i> Clear Applied Database
+        </button>
+      </div>
+
+      <!-- Internship Listings Grid -->
+      <div class="cards-grid" id="jobs-grid">
+        <!-- Loaded dynamically from JS -->
+      </div>
+      
+    </main>
+
+    <!-- Modal Drawer: Detailed ATS Analyzer -->
+    <div class="backdrop" id="modal-backdrop"></div>
+    <div class="modal" id="ats-modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-job-title" style="font-size: 18px; font-weight: 600;">Job Title</h2>
+          <span id="modal-company" style="font-size: 13px; color: var(--text-secondary);">Company</span>
+        </div>
+        <button class="modal-close" id="btn-close-modal">&times;</button>
+      </div>
+      
+      <div class="modal-content">
+        
+        <!-- Large ATS Wheel Header -->
+        <div class="score-hero">
+          <div class="score-hero-gauge">
+            <svg viewBox="0 0 36 36">
+              <circle class="bg-ring" cx="18" cy="18" r="15.915"></circle>
+              <circle class="score-ring" id="modal-score-ring" cx="18" cy="18" r="15.915" stroke="var(--success)"></circle>
+            </svg>
+            <div class="score-hero-text" id="modal-score-value">0%</div>
+          </div>
+          <div class="score-hero-details">
+            <h3>ATS Screen Passing Probability</h3>
+            <p id="modal-score-assessment">Analyzing alignment...</p>
+          </div>
+        </div>
+
+        <!-- Deficit Chart -->
+        <div class="deficit-chart-container">
+          <span class="sidebar-title" style="margin-bottom: 4px;">Score Deficit Breakdown</span>
+          <p style="font-size: 11px; color: var(--text-secondary); margin-top: -8px; margin-bottom: 8px;">
+            Red bars represent missed scoring opportunities in each section.
+          </p>
+          <div id="deficit-bars" style="display: flex; flex-direction: column; gap: 12px;">
+            <!-- Dynamically populated from JS -->
+          </div>
+        </div>
+
+        <!-- Detailed Metrics Accordions -->
+        <div class="ats-details-section">
+          
+          <div class="details-accordion">
+            <div class="details-summary" onclick="toggleAccordion('acc-keywords')">
+              <span>Keywords Matching (49% - 60% weight)</span>
+              <span class="details-summary-score" id="acc-kw-score">0%</span>
+            </div>
+            <div class="details-body" id="acc-keywords" style="display: none;">
+              <p>Keywords extracted from Job Description vs Resume:</p>
+              <div class="chips-grid" id="modal-keywords-chips"></div>
+            </div>
+          </div>
+
+          <div class="details-accordion">
+            <div class="details-summary" onclick="toggleAccordion('acc-skills')">
+              <span>Skills Assessment (20% - 30% weight)</span>
+              <span class="details-summary-score" id="acc-sk-score">0%</span>
+            </div>
+            <div class="details-body" id="acc-skills" style="display: none;">
+              <p>Green represent skills matching your resume. Gray are missing skills in the job specification:</p>
+              <div class="chips-grid" id="modal-skills-chips"></div>
+            </div>
+          </div>
+
+          <div class="details-accordion">
+            <div class="details-summary" onclick="toggleAccordion('acc-experience')">
+              <span>Work Experience Relevance (10% - 20% weight)</span>
+              <span class="details-summary-score" id="acc-ex-score">0%</span>
+            </div>
+            <div class="details-body" id="acc-experience" style="display: none;">
+              <p id="modal-experience-text">Analysis details here...</p>
+            </div>
+          </div>
+
+          <div class="details-accordion">
+            <div class="details-summary" onclick="toggleAccordion('acc-education')">
+              <span>Education Alignment (5% - 15% weight)</span>
+              <span class="details-summary-score" id="acc-ed-score">0%</span>
+            </div>
+            <div class="details-body" id="acc-education" style="display: none;">
+              <p id="modal-education-text">Analysis details here...</p>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+      
+      <!-- Drawer Footer with CTAs -->
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-flag-applied">
+          <i data-lucide="check-square"></i> Flag Applied
+        </button>
+        <button class="btn btn-primary" id="btn-open-workspace">
+          <i data-lucide="sparkles"></i> Tailor Resume with AI
+        </button>
+      </div>
+    </div>
+
+    <!-- Sliding Workspace: Claude-Style LaTeX RAG Tailoring IDE -->
+    <div class="workspace" id="tailor-workspace">
+      
+      <!-- Left: AI Chat assistant -->
+      <div class="workspace-left">
+        <div class="workspace-header">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <i data-lucide="bot" style="color: var(--accent-indigo);"></i>
+            <h3>Resume RAG Agent</h3>
+          </div>
+          <button class="modal-close" id="btn-close-workspace" style="font-size: 18px;">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        
+        <div class="chat-container" id="chat-messages">
+          <!-- Conversation logs populated dynamically -->
+        </div>
+        
+        <div class="chat-input-bar">
+          <input type="text" id="chat-text" class="chat-input" placeholder="Ask AI to make changes, e.g., 'tailor experience to highlight projects'...">
+          <button id="btn-send-chat" class="chat-send-btn">
+            <i data-lucide="send" style="width: 16px; height: 16px;"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Split Code Editor + PDF viewer -->
+      <div class="workspace-right">
+        
+        <!-- Code Editor -->
+        <div class="code-editor-panel">
+          <div class="panel-header">
+            <span>Source Code (LaTeX)</span>
+            <span style="font-family: monospace; font-size: 10px; color: var(--text-muted);">main.tex</span>
+          </div>
+          <textarea id="latex-editor" class="editor-textarea" spellcheck="false"></textarea>
+        </div>
+
+        <!-- Rendered PDF Viewer -->
+        <div class="pdf-preview-panel">
+          <div class="panel-header">
+            <span>PDF Preview (Live Compiled)</span>
+            <button class="btn btn-primary" id="btn-download-pdf" style="padding: 4px 10px; font-size: 11px; height: 26px; border-radius: 4px; width: auto;">
+              <i data-lucide="download" style="width: 12px; height: 12px;"></i> Download PDF
+            </button>
+          </div>
+          
+          <div class="pdf-canvas" id="pdf-container">
+            <!-- Compiled preview template dynamically loaded here -->
+            <div class="compiler-loader" id="compiler-loader">
+              <div class="spinner"></div>
+              <div class="compiler-log" id="compiler-log">pdflatex compiling...</div>
+            </div>
+            <div id="pdf-document-content">
+              <!-- Rendered LaTeX styled HTML -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Load JS -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
